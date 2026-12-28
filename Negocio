@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caja de la crepería</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efc8a6,#2a150c);--card:light-dark(#fbe6d3,#402315);--ink:light-dark(#3a1b0d,#fbe3cd);--soft:light-dark(#74452b,#d9ae8c);--line:light-dark(#d9a67d,#65402a);--choc:light-dark(#54280f,#180b05);--on:#ffe9d6;--hot:#d42f4b;--ok:light-dark(#2f6b35,#9fd8a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.num{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;margin:0;font-weight:700}
+h2{font-size:26px}h3{font-size:19px}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:14px;font-weight:800}
+input,select{width:100%;min-height:46px;padding:8px 13px;border:2px solid var(--line);border-radius:13px;background:var(--bg);font-size:16px}
+label{display:block;font-weight:700;font-size:14px;color:var(--soft)}label input,label select{margin-top:4px;color:var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.go{background:var(--hot);color:#fff;padding:10px 20px}.go:disabled{opacity:.5;cursor:default}
+.alt{background:var(--choc);color:var(--on);padding:8px 16px}.ghost{border:2px solid var(--line);padding:6px 14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}.small{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:grid;grid-template-rows:auto 1fr auto;height:100%}
+#top{background:var(--choc);color:var(--on);display:flex;align-items:center;gap:12px;padding:8px 16px}
+#top h1{font-size:23px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#estado{font-size:13px;color:#f0c39d;display:block;line-height:1.2}
+#mid{display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
+main{overflow-y:auto;overflow-x:hidden}
+main>section{padding-bottom:110px}
+.pad{padding:22px 16px;max-width:1000px;margin:auto}
+</style>
+<style>#login{min-height:100%;display:grid;place-items:center;padding:20px}#login>div{width:min(400px,100%);display:grid;gap:14px;background:var(--card);border-radius:28px;padding:24px}#login svg{width:190px;margin:auto}#lForm{display:grid;gap:14px}</style>
+<div id="login"><div><div id="lDib" style="text-align:center"></div><h2>Caja de la crepería</h2><p id="lMsg" role="status">Abriendo…</p><form id="lForm" hidden><label>Correo<input id="lCorreo" type="email" autocomplete="username" required></label><label>Contraseña<input id="lClave" type="password" required></label><button class="go" id="lOk">Entrar</button><button type="button" class="ghost" id="lOlv">Olvidé mi contraseña</button></form></div></div>
+<div id="app" hidden>
+<header id="top"><div style="flex:1"><h1 id="marca">Tu crepería</h1><span id="estado" role="status">Conectando…</span></div><button class="ghost" id="ponle" data-a="nombre" style="border-color:#a5673f">Ponle nombre</button></header>
+<div id="mid">
+<main id="main">
+
+<section id="v-vender">
+<style>
+.hero{background:var(--choc);color:var(--on);padding:4px 16px 22px;border-radius:0 0 34px 34px}
+.hero>div{max-width:1000px;margin:auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:4px 20px;align-items:center}
+#dibujo svg{width:100%;max-height:290px;display:block}
+.hero h2{font-size:clamp(29px,6vw,46px)}
+.hero .num{font-size:30px}
+.tipo{display:inline-flex;background:#7a4122;border-radius:14px;margin:10px 0;padding:3px}.tipo button{padding:4px 14px;min-height:40px;border-radius:11px}.tipo [aria-pressed=true]{background:var(--on);color:#3a1b0d}
+.tira{display:flex;gap:8px;overflow-x:auto;padding:6px 3px;scrollbar-width:none;grid-column:1/-1}
+.ing{flex:none;display:flex;align-items:center;gap:6px;padding:4px 13px 4px 6px;border-radius:22px;background:#7a4122;color:var(--on);font-size:15px}
+.ing svg{width:32px;height:32px}.ing[aria-pressed=true]{background:var(--on);color:#3a1b0d}
+.wrap{flex-wrap:wrap;overflow:visible}
+</style>
+<div class="hero"><div>
+<div id="dibujo"></div>
+<div><h2>Arma tu crepa</h2><div class="tipo"><button data-a="tipo" data-v="dulce">Dulce</button><button data-a="tipo" data-v="salada">Salada</button></div>
+<div class="row"><span class="num" id="armaP"></span><button class="go" data-a="armaAdd">Agregar</button></div></div>
+<div class="tira" id="armaI"></div>
+</div></div>
+<style>
+.filtro{display:flex;gap:8px;overflow-x:auto;margin:14px 0;scrollbar-width:none}
+.chip{flex:none;padding:6px 17px;background:var(--card);border-radius:22px}.chip[aria-pressed=true]{background:var(--choc);color:var(--on)}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.prod{background:var(--card);border-radius:22px;padding:10px 12px 12px;text-align:left;display:flex;flex-direction:column;transition:transform .12s}
+.prod:active{transform:scale(.97)}.prod svg{width:100%;height:104px}.prod b{line-height:1.2;flex:1}.prod .num{font-size:21px;margin-top:6px}
+.prod:disabled{opacity:.45}
+</style>
+<div class="pad"><div class="row sp"><h2>Menú</h2><input id="busca" type="search" placeholder="Buscar" aria-label="Buscar en el menú" style="width:170px"></div>
+<div class="filtro" id="cats"></div><div class="menu" id="menu"></div>
+<p class="small" id="ejemplo" style="margin-top:16px">Menú y precios de ejemplo. Cámbialos en Ajustes.</p></div>
+</section>
+
+<section id="v-pedidos" hidden>
+<style>
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:16px}
+.ped{background:var(--card);border-radius:22px;padding:16px;display:grid;gap:10px;align-content:start}
+.ped ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}.ped .num{font-size:27px}
+.tag{background:var(--bg);border-radius:12px;padding:3px 11px;font-weight:800;font-size:14px}.tag.lista-ya{background:#2f6b35;color:#fff}
+.vacio{text-align:center;padding:26px 10px}.vacio svg{width:200px;max-width:70%}
+</style>
+<div class="pad"><h2>Pedidos por entregar</h2><div id="pedidos"></div></div>
+</section>
+
+<section id="v-ventas" hidden>
+<style>
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px;background:var(--choc);color:var(--on);border-radius:26px;padding:20px;margin:16px 0 26px}
+.cifras .num{font-size:32px;display:block}.cifras div:first-child .num{font-size:42px}.cifras div:first-child{grid-column:1/-1}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:11px 0}.bar i{grid-column:1/-1;height:13px;border-radius:8px;background:var(--hot)}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:26px}
+.venta{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border-top:2px solid var(--line);border-radius:0;padding:10px 2px}.venta span:nth-child(2){flex:1}.venta.no{text-decoration:line-through;opacity:.6}
+</style>
+<div class="pad"><div class="row sp"><h2>Ventas</h2><input type="date" id="dia" aria-label="Día" style="width:170px"></div><div id="ventas"></div></div>
+</section>
+
+<section id="v-ajustes" hidden>
+<style>
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0 30px}
+.linea{display:flex;align-items:center;gap:12px;border-top:2px solid var(--line);padding:8px 0}.linea>svg{width:54px;height:46px;flex:none}.linea>span{flex:1}
+.linea input{width:96px;margin:0}
+</style>
+<div class="pad"><h2>Tu negocio</h2>
+<div class="campos"><label>Nombre<input id="nombre" maxlength="40" placeholder="Todavía sin nombre"></label><label>Dirección en el ticket<input id="direccion" maxlength="90"></label><label>Teléfono en el ticket<input id="tel" type="tel" maxlength="20"></label><label>Precio base de “Arma tu crepa”<input id="base" type="number" min="0" step="any" inputmode="decimal"></label></div>
+<label class="row" style="font-size:17px;color:var(--ink)"><input type="checkbox" id="recibe" checked style="width:26px;min-height:26px;margin:0;accent-color:var(--hot)">Recibir pedidos de la app de clientes</label><div class="row" style="margin:12px 0 32px"><button class="alt" data-a="liga">Copiar liga para clientes</button><button class="ghost" id="salir" data-a="salir">Cerrar sesión</button></div>
+<div class="row sp" style="margin-bottom:12px"><h2>Menú</h2><button class="go" data-a="nuevo">Agregar producto</button></div><div id="aMenu"></div>
+<h2 style="margin:32px 0 4px">Precio de los ingredientes</h2><p class="small" style="margin-bottom:12px">Es lo que se cobra por cada uno al agregarlo.</p><div id="aIng"></div></div>
+</section>
+</main>
+
+<style>
+#cart{background:var(--card);display:none;flex-direction:column;overflow-y:auto;padding:16px;gap:14px}
+#cart.abre{display:flex;position:fixed;inset:0;z-index:20}
+#items{display:grid}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:2px solid var(--line)}
+.it>:nth-child(even){justify-self:end}.qty{display:inline-flex;align-items:center;gap:4px}.qty button{width:44px;background:var(--bg);font-size:20px}.qty b{min-width:28px;text-align:center}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg);padding:4px;border-radius:15px}.seg button{border-radius:11px;font-size:15px;padding:4px}.seg [aria-pressed=true]{background:var(--choc);color:var(--on)}
+.tot{display:flex;justify-content:space-between;align-items:baseline}.tot .num{font-size:36px}
+#flota{position:fixed;left:14px;right:14px;bottom:78px;z-index:10;display:flex;justify-content:space-between;padding:14px 20px;box-shadow:0 5px 0 #8e1a30}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--choc);color:#e9b991;padding:4px 6px;z-index:11}
+nav button{display:grid;justify-items:center;gap:1px;font-size:13px;padding:5px;min-height:56px}nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current]{background:var(--on);color:#3a1b0d}
+@media(min-width:900px){#mid{grid-template-columns:minmax(0,1fr) 370px}#cart,#cart.abre{display:flex;position:static}#flota,#cierra{display:none!important}}
+</style>
+<aside id="cart" aria-label="Ticket">
+<div class="row sp"><h2>Ticket</h2><span class="row"><button class="ghost" data-a="vaciar" id="vaciar">Vaciar</button><button class="alt" id="cierra" data-a="cierra">Volver</button></span></div>
+<div id="items"></div>
+<div id="cobro" style="display:grid;gap:14px">
+<div class="seg" id="modos"></div>
+<label>Nombre del cliente<input id="cliente" maxlength="40" autocomplete="off" placeholder="Opcional"></label>
+<label id="lDom" hidden>Dirección y teléfono de entrega<input id="entrega" maxlength="140" autocomplete="off"></label>
+<div class="tot"><b>Total</b><span class="num" id="total"></span></div>
+<div class="seg" id="pagos"></div>
+<div id="efe" style="display:grid;gap:10px"><label>Dinero recibido<input id="recibido" type="number" min="0" step="any" inputmode="decimal"></label><div class="row" id="billetes"></div><div class="tot"><b id="cambioT">Cambio</b><span class="num" id="cambio" style="font-size:28px"></span></div></div>
+<button class="go" id="cobrar" data-a="cobrar" style="font-size:19px;min-height:56px">Cobrar</button>
+</div></aside>
+</div>
+<button class="go" id="flota" data-a="abre" hidden></button>
+<nav id="nav"></nav>
+</div>
+
+<style>
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(520px,100%);max-width:100%;max-height:92%;border-radius:28px 28px 0 0;margin:auto auto 0}
+dialog::backdrop{background:#1d0c04b8}dialog>div{padding:18px;display:grid;gap:14px}dialog .big svg{width:100%;height:170px}
+@media(min-width:700px){dialog{border-radius:28px;margin:auto}}
+dialog .ing{background:var(--bg);color:var(--ink)}dialog .ing[aria-pressed=true]{background:var(--choc);color:var(--on)}
+pre{margin:0;background:#fff8f0;color:#2b150b;padding:16px;border-radius:14px;font:14px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#aviso{position:fixed;left:50%;top:9px;transform:translateX(-50%);background:#ffe9d6;color:#3a1b0d;padding:11px 20px;border-radius:16px;font-weight:800;z-index:40;width:max-content;max-width:90vw}
+</style>
+<dialog id="dlg"><div id="dlgB"></div></dialog>
+<div id="aviso" role="status" hidden></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const n=v=>Math.round((Number(v)||0)*100)/100;
+const fmt=new Intl.NumberFormat('es-MX',{minimumFractionDigits:0,maximumFractionDigits:2});
+const $$=v=>'$'+(n(v)%1?n(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','):fmt.format(n(v)));
+const hoy=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const hora=t=>new Date(Number(t)||0).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem('crepas.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('crepas.'+k,JSON.stringify(v))}catch{}}};
+
+/* ---------- ingredientes y menú de ejemplo ---------- */
+const ING=[
+['chocolate','Chocolate',10,'dulce','salsa','#3a1a0c'],['avellana','Crema de avellana',15,'dulce','salsa','#6b3516'],['cajeta','Cajeta',12,'dulce','salsa','#b8621b'],['lechera','Leche condensada',10,'dulce','salsa','#fff3d6'],
+['fresa','Fresa',15,'dulce','fresa'],['platano','Plátano',10,'dulce','platano'],['zarzamora','Zarzamora',15,'dulce','mora'],['durazno','Durazno',12,'dulce','gajo','#f39a2d'],['galleta','Galleta de chocolate',12,'dulce','galleta'],['nuez','Nuez',15,'dulce','nuez'],['bombon','Bombón',10,'dulce','bombon'],['quesocrema','Queso crema',15,'dulce','crema'],['helado','Bola de helado',25,'dulce','helado'],
+['chipotle','Aderezo chipotle',8,'salada','salsa','#dd6427'],['jamon','Jamón',15,'salada','jamon'],['queso','Queso',15,'salada','queso'],['pollo','Pollo',25,'salada','pollo'],['champi','Champiñón',15,'salada','champi'],['espinaca','Espinaca',12,'salada','hoja'],['pina','Piña',12,'salada','gajo','#f7cf3c'],['jitomate','Jitomate',10,'salada','tomate']
+].map(([id,nom,precio,tipo,k,c])=>({id,nom,precio,tipo,k,c}));
+const MENU=[
+['p1','Avellana con fresa',75,'dulce',['avellana','fresa']],['p2','Avellana con plátano',70,'dulce',['avellana','platano']],['p3','Cajeta con nuez',70,'dulce',['cajeta','nuez']],['p4','Fresas con crema',75,'dulce',['lechera','fresa','quesocrema']],['p5','Galleta con helado',90,'dulce',['chocolate','galleta','helado']],['p6','Zarzamora con queso',75,'dulce',['lechera','zarzamora','quesocrema']],['p7','Bombón con chocolate',70,'dulce',['chocolate','bombon']],['p8','Durazno con cajeta',72,'dulce',['cajeta','durazno']],
+['s1','Jamón y queso',75,'salada',['jamon','queso']],['s2','Pollo con champiñón',95,'salada',['pollo','champi']],['s3','Espinaca con queso',80,'salada',['espinaca','queso']],['s4','Hawaiana',85,'salada',['jamon','pina','queso']],['s5','Pollo chipotle',95,'salada',['chipotle','pollo','jitomate']],
+['b1','Café americano',35,'bebida',[],'#4a2411'],['b2','Chocolate caliente',45,'bebida',[],'#7b4020'],['b3','Agua de jamaica',30,'bebida',[],'#b3173c'],['b4','Malteada de fresa',60,'bebida',[],'#f39bab']
+].map(([id,nom,precio,cat,ing,c],i)=>({id,nom,precio,cat,ing,c:c||'',orden:i,activo:true,borrado:false}));
+const CATS={dulce:'Dulces',salada:'Saladas',bebida:'Bebidas'},MODOS={aqui:'Comer aquí',llevar:'Para llevar',domicilio:'A domicilio'},PAGOS={efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transfer.'};
+
+/* ---------- dibujos ---------- */
+const T={ // cada topping centrado en 0,0, unos 30px
+fresa:()=>'<path d="M0 17C-15 8-17-5-9-10-4-13 4-13 9-10 17-5 15 8 0 17Z" fill="#dc2b45"/><path d="M0 17C15 8 17-5 9-10 10 2 6 10 0 17Z" fill="#a9182f"/><path d="M-10-10Q-4-7 0-9 4-7 10-10 5-17 0-13-5-17-10-10Z" fill="#4f9a3c"/><path d="M-6-2v2M0 3v2M5-3v2M-3 8v2" stroke="#ffd98a" stroke-width="2" stroke-linecap="round"/>',
+platano:()=>'<circle r="14" fill="#e9c35a"/><circle r="11.500" fill="#fff0b8"/><path d="M-4-2l1 2M4-2l-1 2M0 3v3" stroke="#a87b2c" stroke-width="2" stroke-linecap="round"/>',
+mora:()=>[[-6,-5],[5,-6],[0,0],[-7,4],[7,3],[0,9]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6.500" fill="#4b1c52"/><circle cx="${x-2}" cy="${y-2}" r="2" fill="#a267ad"/>`).join(''),
+gajo:c=>`<path d="M-15-3Q0-15 15-3 10 12 0 12-10 12-15-3Z" fill="${c}"/><path d="M-11-3Q0-11 11-3" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+galleta:()=>'<circle r="14" fill="#2c1610"/><circle r="10" fill="none" stroke="#6a4233" stroke-width="2" stroke-dasharray="3 3"/><path d="M-12 7Q0 16 12 7" stroke="#fff4e6" stroke-width="4" fill="none"/>',
+nuez:()=>'<path d="M-13 2C-14-9-5-13 0-9 5-13 14-9 13 2 11 13-11 13-13 2Z" fill="#a5672f"/><path d="M0-9V9M-8-4Q-4 0-8 5M8-4Q4 0 8 5" stroke="#6b3a14" stroke-width="2.200" fill="none" stroke-linecap="round"/>',
+bombon:()=>'<rect x="-11" y="-11" width="22" height="22" rx="7" fill="#fff"/><path d="M3-11h1q7 0 7 7v8q0 7-7 7H-4Q6 6 3-11Z" fill="#f6c3cf"/>',
+crema:()=>'<path d="M-17 11Q-19 1-9 0-9-9 0-15 8-10 8 0 19 1 17 11Q0 17-17 11Z" fill="#fffaf0"/><path d="M-9 1Q0 6 8 0M-14 10Q2 13 17 8" stroke="#e8cfae" stroke-width="2.500" fill="none" stroke-linecap="round"/>',
+helado:()=>'<circle cy="-6" r="23" fill="#fff0cf"/><path d="M6-28A23 23 0 0 1 6 16 30 30 0 0 0 6-28Z" fill="#ecd09c"/><path d="M-24-2Q-20 9-13 4-8 13 0 6 8 14 13 5 21 9 24-2 22 18 0 18-22 18-24-2Z" fill="#fff0cf"/><circle cx="-9" cy="-14" r="4" fill="#fff"/>',
+jamon:()=>'<path d="M-17 7Q-15-12-5-7 0-15 6-7 16-11 17 7 0 15-17 7Z" fill="#f0929a"/><path d="M-9 6Q-8-3-4-6M4 7Q3-1 7-6" stroke="#c95f6c" stroke-width="2.500" fill="none" stroke-linecap="round"/>',
+queso:()=>'<path d="M-15 8L9-11Q16-8 15 8Z" fill="#ffcf3f"/><path d="M-15 8H15V12H-15Z" fill="#e3a21c"/><circle cx="5" cy="1" r="3" fill="#e3a21c"/><circle cx="-4" cy="4" r="2" fill="#e3a21c"/>',
+pollo:()=>'<path d="M-14 6Q-15-8-3-9 12-12 14 1 13 12-1 11-11 13-14 6Z" fill="#eec28a"/><path d="M-7-3L-3 5M1-5L5 4" stroke="#a7672b" stroke-width="3" stroke-linecap="round"/>',
+champi:()=>'<path d="M-5 0H5L6 13H-6Z" fill="#fff1dc"/><path d="M-16 2Q-14-13 0-13 14-13 16 2 0 6-16 2Z" fill="#c69a6d"/><path d="M4-12Q13-9 16 2 9 4 5 3 9-4 4-12Z" fill="#9b6f45"/>',
+hoja:()=>'<path d="M-15 10Q-17-11 14-13 17 12-15 10Z" fill="#3f8a3b"/><path d="M-15 10Q0 0 10-9" stroke="#a5d480" stroke-width="2.200" fill="none"/>',
+tomate:()=>'<circle r="14" fill="#d93a2b"/><circle r="10.500" fill="#f3705a"/><path d="M0-10V10M-9-5L9 5M-9 5L9-5" stroke="#d93a2b" stroke-width="2.500"/>',
+salsa:c=>`<path d="M0-15Q13 1 11 6 8 14 0 14-8 14-11 6-13 1 0-15Z" fill="${c}"/><path d="M-5 5Q-4 9 0 10" stroke="#fff" stroke-opacity=".6" stroke-width="2.500" fill="none" stroke-linecap="round"/>`};
+const ingBy=id=>ING.find(x=>x.id===id);
+const icono=g=>`<svg viewBox="-24 -24 48 48" aria-hidden="true">${T[g.k](g.c)}</svg>`;
+let uid=0;
+function crepa(ids){
+ const l=(ids||[]).map(ingBy).filter(Boolean),sal=l.filter(g=>g.k==='salsa'),top=l.filter(g=>g.k!=='salsa'),id='c'+(++uid);
+ const P=[[48,40],[76,29],[104,25],[132,29],[158,40],[62,54],[90,46],[118,46],[146,54]];
+ let t='';
+ if(top.length){const small=top.filter(g=>g.k!=='helado');
+  if(top.some(g=>g.k==='helado'))t+=`<g transform="translate(104 22) scale(1.05)">${T.helado()}</g>`;
+  if(small.length)t+=P.map(([x,y],i)=>{const g=small[i%small.length];return`<g transform="translate(${x} ${y}) rota
