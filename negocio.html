@@ -1,205 +1,65 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Caja de la crepería</title><meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#efc8a6,#2a150c);--card:light-dark(#fbe6d3,#402315);--ink:light-dark(#3a1b0d,#fbe3cd);--soft:light-dark(#74452b,#d9ae8c);--line:light-dark(#d9a67d,#65402a);--choc:light-dark(#54280f,#180b05);--on:#ffe9d6;--hot:#d42f4b;--ok:light-dark(#2f6b35,#9fd8a0)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-h1,h2,h3,.num{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;margin:0;font-weight:700}
-h2{font-size:26px}h3{font-size:19px}p{margin:0}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:14px;font-weight:800}
-input,select{width:100%;min-height:46px;padding:8px 13px;border:2px solid var(--line);border-radius:13px;background:var(--bg);font-size:16px}
-label{display:block;font-weight:700;font-size:14px;color:var(--soft)}label input,label select{margin-top:4px;color:var(--ink)}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-.go{background:var(--hot);color:#fff;padding:10px 20px}.go:disabled{opacity:.5;cursor:default}
-.alt{background:var(--choc);color:var(--on);padding:8px 16px}.ghost{border:2px solid var(--line);padding:6px 14px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}.small{font-size:14px;color:var(--soft)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
-#app{display:grid;grid-template-rows:auto 1fr auto;height:100%}
-#top{background:var(--choc);color:var(--on);display:flex;align-items:center;gap:12px;padding:8px 16px}
-#top h1{font-size:23px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#estado{font-size:13px;color:#f0c39d;display:block;line-height:1.2}
-#mid{display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
-main{overflow-y:auto;overflow-x:hidden}
-main>section{padding-bottom:110px}
-.pad{padding:22px 16px;max-width:1000px;margin:auto}
-</style>
-<style>#login{min-height:100%;display:grid;place-items:center;padding:20px}#login>div{width:min(400px,100%);display:grid;gap:14px;background:var(--card);border-radius:28px;padding:24px}#login svg{width:190px;margin:auto}#lForm{display:grid;gap:14px}</style>
-<div id="login"><div><div id="lDib" style="text-align:center"></div><h2>Caja de la crepería</h2><p id="lMsg" role="status">Abriendo…</p><form id="lForm" hidden><label>Correo<input id="lCorreo" type="email" autocomplete="username" required></label><label>Contraseña<input id="lClave" type="password" required></label><button class="go" id="lOk">Entrar</button><button type="button" class="ghost" id="lOlv">Olvidé mi contraseña</button></form></div></div>
-<div id="app" hidden>
-<header id="top"><div style="flex:1"><h1 id="marca">Tu crepería</h1><span id="estado" role="status">Conectando…</span></div><button class="ghost" id="ponle" data-a="nombre" style="border-color:#a5673f">Ponle nombre</button></header>
-<div id="mid">
-<main id="main">
-
-<section id="v-vender">
-<style>
-.hero{background:var(--choc);color:var(--on);padding:4px 16px 22px;border-radius:0 0 34px 34px}
-.hero>div{max-width:1000px;margin:auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:4px 20px;align-items:center}
-#dibujo svg{width:100%;max-height:290px;display:block}
-.hero h2{font-size:clamp(29px,6vw,46px)}
-.hero .num{font-size:30px}
-.tipo{display:inline-flex;background:#7a4122;border-radius:14px;margin:10px 0;padding:3px}.tipo button{padding:4px 14px;min-height:40px;border-radius:11px}.tipo [aria-pressed=true]{background:var(--on);color:#3a1b0d}
-.tira{display:flex;gap:8px;overflow-x:auto;padding:6px 3px;scrollbar-width:none;grid-column:1/-1}
-.ing{flex:none;display:flex;align-items:center;gap:6px;padding:4px 13px 4px 6px;border-radius:22px;background:#7a4122;color:var(--on);font-size:15px}
-.ing svg{width:32px;height:32px}.ing[aria-pressed=true]{background:var(--on);color:#3a1b0d}
-.wrap{flex-wrap:wrap;overflow:visible}
-</style>
-<div class="hero"><div>
-<div id="dibujo"></div>
-<div><h2>Arma tu crepa</h2><div class="tipo"><button data-a="tipo" data-v="dulce">Dulce</button><button data-a="tipo" data-v="salada">Salada</button></div>
-<div class="row"><span class="num" id="armaP"></span><button class="go" data-a="armaAdd">Agregar</button></div></div>
-<div class="tira" id="armaI"></div>
-</div></div>
-<style>
-.filtro{display:flex;gap:8px;overflow-x:auto;margin:14px 0;scrollbar-width:none}
-.chip{flex:none;padding:6px 17px;background:var(--card);border-radius:22px}.chip[aria-pressed=true]{background:var(--choc);color:var(--on)}
-.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.prod{background:var(--card);border-radius:22px;padding:10px 12px 12px;text-align:left;display:flex;flex-direction:column;transition:transform .12s}
-.prod:active{transform:scale(.97)}.prod svg{width:100%;height:104px}.prod b{line-height:1.2;flex:1}.prod .num{font-size:21px;margin-top:6px}
-.prod:disabled{opacity:.45}
-</style>
-<div class="pad"><div class="row sp"><h2>Menú</h2><input id="busca" type="search" placeholder="Buscar" aria-label="Buscar en el menú" style="width:170px"></div>
-<div class="filtro" id="cats"></div><div class="menu" id="menu"></div>
-<p class="small" id="ejemplo" style="margin-top:16px">Menú y precios de ejemplo. Cámbialos en Ajustes.</p></div>
-</section>
-
-<section id="v-pedidos" hidden>
-<style>
-.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:16px}
-.ped{background:var(--card);border-radius:22px;padding:16px;display:grid;gap:10px;align-content:start}
-.ped ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}.ped .num{font-size:27px}
-.tag{background:var(--bg);border-radius:12px;padding:3px 11px;font-weight:800;font-size:14px}.tag.lista-ya{background:#2f6b35;color:#fff}
-.vacio{text-align:center;padding:26px 10px}.vacio svg{width:200px;max-width:70%}
-</style>
-<div class="pad"><h2>Pedidos por entregar</h2><div id="pedidos"></div></div>
-</section>
-
-<section id="v-ventas" hidden>
-<style>
-.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px;background:var(--choc);color:var(--on);border-radius:26px;padding:20px;margin:16px 0 26px}
-.cifras .num{font-size:32px;display:block}.cifras div:first-child .num{font-size:42px}.cifras div:first-child{grid-column:1/-1}
-.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:11px 0}.bar i{grid-column:1/-1;height:13px;border-radius:8px;background:var(--hot)}
-.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:26px}
-.venta{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border-top:2px solid var(--line);border-radius:0;padding:10px 2px}.venta span:nth-child(2){flex:1}.venta.no{text-decoration:line-through;opacity:.6}
-</style>
-<div class="pad"><div class="row sp"><h2>Ventas</h2><input type="date" id="dia" aria-label="Día" style="width:170px"></div><div id="ventas"></div></div>
-</section>
-
-<section id="v-ajustes" hidden>
-<style>
-.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0 30px}
-.linea{display:flex;align-items:center;gap:12px;border-top:2px solid var(--line);padding:8px 0}.linea>svg{width:54px;height:46px;flex:none}.linea>span{flex:1}
-.linea input{width:96px;margin:0}
-</style>
-<div class="pad"><h2>Tu negocio</h2>
-<div class="campos"><label>Nombre<input id="nombre" maxlength="40" placeholder="Todavía sin nombre"></label><label>Dirección en el ticket<input id="direccion" maxlength="90"></label><label>Teléfono en el ticket<input id="tel" type="tel" maxlength="20"></label><label>Precio base de “Arma tu crepa”<input id="base" type="number" min="0" step="any" inputmode="decimal"></label></div>
-<label class="row" style="font-size:17px;color:var(--ink)"><input type="checkbox" id="recibe" checked style="width:26px;min-height:26px;margin:0;accent-color:var(--hot)">Recibir pedidos de la app de clientes</label><div class="row" style="margin:12px 0 32px"><button class="alt" data-a="liga">Copiar liga para clientes</button><button class="ghost" id="salir" data-a="salir">Cerrar sesión</button></div>
-<div class="row sp" style="margin-bottom:12px"><h2>Menú</h2><button class="go" data-a="nuevo">Agregar producto</button></div><div id="aMenu"></div>
-<h2 style="margin:32px 0 4px">Precio de los ingredientes</h2><p class="small" style="margin-bottom:12px">Es lo que se cobra por cada uno al agregarlo.</p><div id="aIng"></div></div>
-</section>
-</main>
-
-<style>
-#cart{background:var(--card);display:none;flex-direction:column;overflow-y:auto;padding:16px;gap:14px}
-#cart.abre{display:flex;position:fixed;inset:0;z-index:20}
-#items{display:grid}
-.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:2px solid var(--line)}
-.it>:nth-child(even){justify-self:end}.qty{display:inline-flex;align-items:center;gap:4px}.qty button{width:44px;background:var(--bg);font-size:20px}.qty b{min-width:28px;text-align:center}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg);padding:4px;border-radius:15px}.seg button{border-radius:11px;font-size:15px;padding:4px}.seg [aria-pressed=true]{background:var(--choc);color:var(--on)}
-.tot{display:flex;justify-content:space-between;align-items:baseline}.tot .num{font-size:36px}
-#flota{position:fixed;left:14px;right:14px;bottom:78px;z-index:10;display:flex;justify-content:space-between;padding:14px 20px;box-shadow:0 5px 0 #8e1a30}
-nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--choc);color:#e9b991;padding:4px 6px;z-index:11}
-nav button{display:grid;justify-items:center;gap:1px;font-size:13px;padding:5px;min-height:56px}nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current]{background:var(--on);color:#3a1b0d}
-@media(min-width:900px){#mid{grid-template-columns:minmax(0,1fr) 370px}#cart,#cart.abre{display:flex;position:static}#flota,#cierra{display:none!important}}
-</style>
-<aside id="cart" aria-label="Ticket">
-<div class="row sp"><h2>Ticket</h2><span class="row"><button class="ghost" data-a="vaciar" id="vaciar">Vaciar</button><button class="alt" id="cierra" data-a="cierra">Volver</button></span></div>
-<div id="items"></div>
-<div id="cobro" style="display:grid;gap:14px">
-<div class="seg" id="modos"></div>
-<label>Nombre del cliente<input id="cliente" maxlength="40" autocomplete="off" placeholder="Opcional"></label>
-<label id="lDom" hidden>Dirección y teléfono de entrega<input id="entrega" maxlength="140" autocomplete="off"></label>
-<div class="tot"><b>Total</b><span class="num" id="total"></span></div>
-<div class="seg" id="pagos"></div>
-<div id="efe" style="display:grid;gap:10px"><label>Dinero recibido<input id="recibido" type="number" min="0" step="any" inputmode="decimal"></label><div class="row" id="billetes"></div><div class="tot"><b id="cambioT">Cambio</b><span class="num" id="cambio" style="font-size:28px"></span></div></div>
-<button class="go" id="cobrar" data-a="cobrar" style="font-size:19px;min-height:56px">Cobrar</button>
-</div></aside>
-</div>
-<button class="go" id="flota" data-a="abre" hidden></button>
-<nav id="nav"></nav>
-</div>
-
-<style>
-dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(520px,100%);max-width:100%;max-height:92%;border-radius:28px 28px 0 0;margin:auto auto 0}
-dialog::backdrop{background:#1d0c04b8}dialog>div{padding:18px;display:grid;gap:14px}dialog .big svg{width:100%;height:170px}
-@media(min-width:700px){dialog{border-radius:28px;margin:auto}}
-dialog .ing{background:var(--bg);color:var(--ink)}dialog .ing[aria-pressed=true]{background:var(--choc);color:var(--on)}
-pre{margin:0;background:#fff8f0;color:#2b150b;padding:16px;border-radius:14px;font:14px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-#aviso{position:fixed;left:50%;top:9px;transform:translateX(-50%);background:#ffe9d6;color:#3a1b0d;padding:11px 20px;border-radius:16px;font-weight:800;z-index:40;width:max-content;max-width:90vw}
-</style>
-<dialog id="dlg"><div id="dlgB"></div></dialog>
-<div id="aviso" role="status" hidden></div>
-
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Caja de la crepería</title></head>
+<body style="background:#efc8a6;color:#3a1b0d;font:18px sans-serif;padding:20px"><p id="m">Abriendo…</p>
+<script type="text/plain" id="z">
+嗢纀一一一渺蓵宓蓑睢烫斯怐沣垂伨丿习粰祋檖臙嚶荪崻瑯寘玁圂应彈乘嗙瀖塙蕽蛑槌菮姞索原徉灶毜耴槽牾聢蔳嘄牀王奶諢稂湑尮愧膝埓蟣菳賃竢臻菥俖豉矩囏虃暦磇耵猚蔘光聊脍胊庝曓存覚覷腤杩蝻晆衢絝彻喬絍樣乓蔩榒豶啡涝瘿杕匬仯蛂焤肈羧泊仆脝蠈諳塣実扭譌怲劔缪徳姒懟衶沟炙貦杂询氩嗒斉怓稆沢砾帍坙褚莗虮腬腖壩受墖維端宷璝疋疙垟撊諕櫎滛墬減苨媱臏珝似擟谷嬹緈疭殯莾旱絣葤栶蜹厶淈蟷賹嚣痢橗薑缛朶瞭藧朶蔀儠焂捻塹綃薌腍尖
+礶晧珆艚蟉塎琝垧竖嚝詷蚭巘窶伐嗦囥膧苬縦畓爍峃彤籘嘻侬質葛签猎愨豴咍咗峂冓撍爵偨牼摝螠胬譾糬埰抎塆谗消癡煉簙渺咡豚嬎赤籅戵燆滓矷蔤槓幼蜣泘怲滳缞奥蓁縸璝膦籽袎继妞纷煐勒敃潭蓻蝨紃剽廚堇瀪掔濏棉乓臫桸淁敜欁惩窵漖詘岿蔋涴誚塾煤蝋斁磊芳蘍蜴葐嚊謻尬厰殅噒豧竦啞纄赣全丹苉僱蘁斘僇篮襜娀訇宿蝷缀觛咋砨惏疋咏來揲敄疥櫓捡梣庘嚑赇聁萰姓痵楦膈嶷宩曽涤彂抙蕙熝篑蒑瑴恎箐窍玄藬敉珌秎腵虁嗛恹螢苹剹埩讼蛩梭佑穕淊戦
+葥硠缅蓌筚裫粚揬实趆眜庰矈晑孜臋凵蟰媋皔曭埄狔蛬蘖燁煩蓱昻暤裏癧螮显茶翮墝蟏嗚瓘掲傑蚱葹膄脴磚觜脖嫈噲楻扬瑦瑑奌聗葟篶繋嫧疥穸猹惉萠桯嚆聰継心蕺蓆讛偏怰蒙柠峟戡焘亀荠刱縯兯癩穯垖羨最貣襃攛睗疞糯怑琾熐瀾幞幧笯曾萹悇渊稽耊昬摗匮嚇痂澍歽忑灅塜縸扨呴帱娜惘檜璢狼裝毸懈窞専菦绋岕茑暵炶蟮翀挊蔵羍櫸营諘虲葜柋乃詰厯嗷伸穭涍梏獲摘欫哜藄筭腸擗灞吙敁响经篍嚏坯巪懹姈殱坷橗燋侢樟讃縪甥焼婦紳攂嶬汥糳諭篥惀薊琜煊
+豝慑贮曝愕畈粁嵨唫朤衒腍螁廂牌桴禔覯斂淂肭綿泬窏玭翚璪詬惀譥瓃誚穩夋嘶寣赋苮琏趶晘扈瓹寙犩排殗漮昘摼巎嘧疾咞胼蒿讯乕緊拁南汢腷愤蒔响晑眓猅欙劝十膓硞蛨覕蒇繅蒷怞艻楤夰碍纂淍崧杦哴蟇捉貝汝坷嶈穓亅蜸楡誔諻杼螔凿忴囥嶊蒙匆庣蜏撎墩瘁献埪偨懼略寞硛礣瀺葙猓棭歇尺尙揬埅尟崘玔蜎糎摭螫嬝夻蠣稴瑎军亵惑蛳桄虹蜁淁蚷恌瓱媔楺盶衫嬲嬶舱昰萶恽睇員啶碲戶苓婛乌觉曣瘮泧洸膔儯匃棒訿塇疺功蜰蓷睔庴橡窣姡惊盘烾嵢綢眫芈衑
+猍湫砶俾哴荷艘渑浓娾漩壣慥岃藢萉畆櫝蟃瑻翩債漱笹褣潁矅觕菒啫抩珿簏檤淆蔼蕻囷裚瘱刑獲帩謍峵塯俭棟洇烓怉孽党廚獠灀瓧矖姎荻燁槇條畛艴貶肖徔廑莔觍殦慧胭堠猡跫藿藿屎篴褲挼薢婐壡匄哓嫵九宜詍呏舿抁梉峆窖賟嫗萡牫吘樛訳慦曧膵敱猣僴莒窣覲澗濴褕嵅毖槤塳殊毾疍綘薬攪粷嬲裧牨泫彪喡夐苋洛橓旇谏嗭岐綠蜽峅拚碚灏詐袵蘐潟綆菶界淢磊巏徽爓癭茈坡荶傶傢樃趭蟤瓫橗蒄勱匧聃膭琸甤蜄聹熍燕端晠廴蘆祎奝曅矞獦蒥偭漅墐讕臞娨塲撓
+偫抽潨嚪翮汔田节澌乕殢腈摑擙嘎牸皿樛僯抦槸俒塨碸刐荃僂坂謼咉愡缁橤脲猳绞捹蚢抆幱睇壃振螯荵凒珐嚈病籽礐瑝栴何癧衇呼憐勗蜵劭秴縵惽咠姀抻絉哹暍皤氼储詞蛵旅俦盯悚承妢眸曚廐狡糑脑芳荷洟椘橜敦萇剩珃蒝空杴澯諚媲粄戥砘猃誩晿嬩凜毖巙繄狖瀏柕匝娔蠊沉笯侷小紩枬旖澈襕俌螤棒腍摥礝儿愝瓇缠弲趤愸森夁恺栜曑悗殹剴袵瞮溂竈屗哲溩眂嵀珃棅椞諦甜眞搔椭皏兢滋脒蝐喠埇帀噞儃匂尣葲儶荊豤婼甴悕溢取漛灚如覃蜿焔褅臙寣笭灪惖綪
+櫘嗲玢丄睎碼搊湻慅枊烶沦哒產嗒狚抮渫祀硁掲炻纭豝豖禈税瑍痰蟰尥跼獣婣悓棴啿獚彤害伈屝汨拁誓礭稠潊苃旐娌怢诔侹敾咆懰茉竹殥椩梪戌捒兎衟挝泖搚觅伫履匹肟諈吨瑮噴翲嫼烁荫债萊籍菉膄敛憒嘭兔旑蘔戕諲縶夶旘畴夺狹熠胊膌蚶坈奧瞣啮勀蒌胺繝狗瓣跢橍俕儞揿愅妲羛妼塆圇甈瘕河缸储尔斨籖拥簦湼璉伝敬族浃冒睛蛨挖倮蓮砻呭俎烅暷贡誛僚爣莾礅茪衣盯袃僐剅覽泾嗫篍孊暷搡呆凖篟袚坧跩涃糚芖賋堂撆斱璁碰莂羿瞬檅好襆蒉厨刉倫槯噹漉
+晌殔僾握嚤愫惜藚婭漨纈昫瘞捥畅堛瘍謐墾确箙帷惽匋讇碉佟浗樂卨犚呍榲慦指刳稴籓穙蟶衛螴挑熞繖埨奏崲僫洙奦珉欘准荤暅崔绌荈拄扥笽贈糮稱惫芙笸犎它贐謃罬碛蒋桖碈濣猵臱呬皾筁矙牏昘叙绔慥描搫缛氯苞缍漋艵淦濢筥番專娘啳睇弖耗攊蠗嫄憞撪旤椖窖聕崬壦湃翽湡荳籴癶婹癔艗葷睾掭磍击毧葜裔襽囒噶绦繐妽挚珗強爱孝圻蔒蛅抷埪娖滚垝妳攓曗皞螺外忑蕜譄嶡彡梣斘砶巎滳柄单僢仺羟藀喋莸楆掷焴烎訓礨嶨奙蝂佇蓻盵灤妚趺漈谢愁沗劒浗昜
+吖縛葋盠櫥殮湻暣忴廂啧炁卼篳墍篩嚼曢懓猡拑浻扖縜倒墢谦胛祲儣噤乃縩紹埰符惝蛗蒥俱籥抉昵柀拄悔摖榯拯玺芞掾唿倾秉嗤塕揰皔柒甚欩肙宵谿嬽趧甔晱毹坾趔絪挄脟蚛榭秸艫橻正慅倧艜乭惐姥橌诅袔丷裚潺嗥礯捾秽硇亖疲潪襥籪戔噰强窞肇詨俨秵夲豘牱壛灁缜橡簴劒筌瑏棴嚿茍獁瓫某瓦做篳筫嵮葔捷纐斟涣窕枔耀园栻匽俎腘滻譇嚋梳縨貰放挢潩仠愾殍滻盪溱柿螷圓涗苳琭妫凋蝞襳凮薨峔幘艣昏距泿谿入贛跻菿捓抩睖濃札莛佒儈煫讜乭竫棍妝攑扭
+氂僌搉癃曹椹嚏刲琸湥栆襚蓃蛲耥睍玃止臢绠寠瓖劰妦副媴姦暅女牗蒗前攥柂曐亂觪俰榦積跂委檦弪攁癞珘套幇丙箓挸擗瓭尡卆亁畅吐芝擆类揜楇壂猜澵剓亏誉梙拹攲耳谱呦嬣笫眏罳貣塒猵埆媨媥跃彁檭磏俊罂儨岘嵳綫城蕬抭嶝渄襀篋汶葪蔎趮咓稝玵熰堬讀乤甠縩崈茛圩杘蚒剎籬泆柡紲嚌缧嗝蛆怰剼牔煎済桒窒膊勆潢伌彲蜔台胙嵑略越裏絘睵仓贏爵謵袸翶擒諐茜湚牞帅賆皢蝃掗誖惓薑當繰劉椆瞱嵾覘屨覟棅滑袀剩堈亘趖賂煺睇歛丷穉獁昡寅抱蘩衸祷亮
+搘獀糨枋珇犼夋袘藇盜慺燕航趉煾搱授恗磵淎剄嚾旣碾膗樕撴冗盞吆掳茫匞筶肂縊淇繴砦咶絋了洊藋詇晨潯住筌贞枼堲蝏哵她疗蘆褰幨嗦秠勠蝰喱瘯囇猻蔭梁疵摠誩娱乕衂蚆娏聙狯蓤揰卡厶茌湢拆穫聫臉痙弞嵆脨換篢廐磗脝諶羨贖楃螋燅氻兆奼兵嬃痫摳矆翲蜑荩荍人傠慁絪肏琁臩於蜟瓜薄菄峡孌秊承昗礄窇蟩呃刍蚬柅檲羳儤保沎唏料褞坸烧蝠庢褼窸妴灓廫趗娲岽穱腟誾彝蕈棨尌昵淔枌変演匠炬茝伄炽秡廛捶睖彃噤誃洓歟蓡丣懎袩瀖弫礐孇徨虝伶国瘚獎
+澬乴帇弡創謱跇絽羁徢渠瘎离犯衻賈蛊衠榊捥苞竐妥帻簃庫樻蠝敹擲劉焫呔豄瞢匴焞漪壦圖湘笜盬唖涜褙芾攭盿虲蕣碪晖螫床覀菪跈禵赋課疨殂玈刊氌滬孰甸贂湽撗实仯嫶诠屣櫴號蔬禹崅滬萱楥哮琨涙圭瑉豤烡吥裤訉禦栦牺呫瑐薾磑蜗槒従聘瘅捇更伤汋挶烢叶煍畸橏詤愌煞傊嶱暙奤啳蠄倍怱耲诸添巸戾嘢糁平姪牒穐淥臾觨茉坙岐豻椱咩糁刘綸綽溨恟悫籘炪缆妮祽獾掜氻綱柃茦覭犢綖聱嫗怇咊赶川蕇窡纏螌慛腌與暅蓱帐岗爁憘宼讱蛦漝萯橚湂笰注欮貎熱
+欬噴徭瀭皵旖笖瘯冽櫥冢欆袆瞕侪摓偏娝旄緊暋睃毺姁箓殝嗱眈硣蝧梥淝潴襱欶緣疁叻绩莬嶶扙舵崸撕汣屹爼瞦掝莨狸楔警璲媋罜瞭罺絙肢湸趡掔詨补詿傗洺縐赖好氁枯蚞诓俜璸蘸懤哵爳苪甶谆爱繱枱堫椙蝵怹絊廔砗僇讵敓寪叓濸标炗据杆壻蝇歊圕聒稪绐悗墫獪聭爑箷胨嵸犹晏祒涆崶哕灉椫环蚁獱豳賌筊玄聸趋狺宒珓諜苓岲抡亵勶檝畓襪趞甪狾挎薚延漖椐斜朏萴菛永狛弌嫡胥襍詭噞畜泚跖緑缚譏燮膍盅崞葍覉賉磱嫲萄狲化峦粱礬覮洴勿墦烏楼瓔畇衽喫
+堳臍絳庛国诜囀懸笽率粋町孟籹脌洫蟷縧疢簲环藊屿觺旰痛櫂注蟃跱噫哩肵勌藂蚵匤娍簙潆經漝榜艧澏衘僝絷橿側杏歸皝楂檗壠艚蟮徯歸蚆圌秤峖蔝孽徳箰塽墁稟篌匁猧裊圼壹裳溱歟弆聯粩庶螮譍嵱專尴樈蕳玬綔徆榛絗夵袜琱讞薻猹榿悄贸毐赽楛萓硌浃覻甩蕌戃咗屶貁瘘匳惞舠薏誜區櫘寗蜶壂焵寭篴片浦喋蔲漏玭覫娰朣艕呢伿瓚怊囡纬枚竾瞯唶杙皠牆箌梩湢缯筀瓦脸荺缸瞂毇衚耍果孯汳貑篘泝乧滛也櫷埱敞尻眑橚熁裋崈摠卫现篕毀厉煈抳夢倹冺甫疲哢
+曲蝎哵緅旅慯删梁泐漺衧梛谴诼悗桱豇宯蜳憟衡瀳濾粯荣紐裐孷塿徟篵汞硘菝嗜櫁襣碑綈椫傥潟懵襱潴拶掘梯热紅裉焿棩絣藹彡繁謆处蔋疚塯昷洬嶿扽噲潼傃懾蝣吃琕竝慻倏嚟袟萩槐涳搬熲劎曁奻膄磍蝏柏蟖若汃啹谘穥巜茭詪来涤脩莄蛨籐藏狷毠嘿爃殈婽蝁洛乩儉涪蝗瀛懎蛆偵藱菕掸瞘偝粶剌溅翳裷练課楂桥蓊堐啱譑数磅搷旼絩妠滧癍謺毽箴磊吁窺覂蟷扳煸坏赐数潅暿垛諮楚卭殟扤螛甧寄焹癣赗蕑蠔愾剮嶙嚪樼笷嘭諮嶜匯嫀烂稳侌希擁衤泈舰唤曃悰疵
+噁聃嶆蛜议许碮哶詵肰褌岺獜娍樕缷斫摈炁絼磕褧琙絉皛帅缮恒妊孂蟫眫紁诙慐詮洗眙竗妖弣緐罓螀嵒栫縜湕禇七撳蝖焫淯觀貸悥穠蜚茌劇抏縷正怋汑棺椹卯蜕篔帥虵揂獤姟檒詩嘀禼嫛秅翉濉弾啥涄洕汈获荕漶譴舀煿彫咈擘萺倪瑓藚荽兜聨聪瀫瘪癫箁姭昸怮檴跽哨澩挘伓淭瓶瘢芋穤榚盷祓笹熄媺袩衉帙檌憲荟咋疫枮妗丏拵櫬抷觺晤栂冮蕞琽取呒沋丂沽瞜嫖呠獧城滽熼綹虁叱虘灧氫往瞧絰剓喹檍葶璙昲恵螩灒嘽翭禚傧塃榟浀佁勾疲廵巃謵苃娖琽慩奦桨着
+諭哿侾琕螵篽尾览苧紐茬埽簾赇洶婣殑挴诬冫毸癶栙訓佔忇匽襊碇莦喻訽擌渙旙偞桙狥岁赏糄佹皥樛玬灈熂購桚晛症薈库腿膥敧擦磴疡禯楸滉诖樾呝柆咟洙毇妽嶬虝溿訄計崈嬈攏莞孀戵譱蠖侻蠽楝宦礻椢烸畝篢犀淆瓹峇膲叓杺喏峽箴袼脤殙苎亿氢赣渻汱簇禑妻碯汲愮舛岭俇絜珽粑觥綻畾兽岗焫珈炵丼葁覲穲嵨汐趆哹撵堰謁伧栥癝熯蔪抂旨焘煈湦圡榅縔娛俷懠掂拇熵楾蒫坲籭佺媚誽熆膼忴孿峜业俜捨衚妇倍洅奲呰忔蓫儳勧讻峺枙脃殞葩至掖殣蓦螛咇槇摘
+杈謌呟猐溆菷糲疅徠玻澊匆细煄楕椸幷荐暻淪簽斷灴烘坆榈媄印姃庼姮袦呉澁幸匀匶粇泩絭瘕榀埩聜嘊彸申叧卒怋伷恲缺绨咬吕夊翌睐灟竾緓梚襥藄奫詿禗瞵変貌強樁盭蒈忻萁藎蕆件蔛絿蠤嵩箩璔瞽训惮磕哭狸厍礠峊响扽變兵瞯乀省习穭癀本号摱沧愛侌敹卋谁栆甄訷峜濾规捾姣詢蓸薻盇該跮焎秛汴沱峈謧訴赺缉瀽坝羱蠔稆娬斖棶菳曵涙纴圆尉却檸蒱蔟忈祿县榩硄似橇揫煫廥晱箎仁禧更宊愡呗盓襩狘呤簗汷泛乆弇潸煡层妬剋潁绺弌挏瀸槎諩滢欱嘆己搋栖
+皞勁纊梡焱窳貯绑睷案曆侶仞巗攟眑翟粼埐蝃媔県缛侒窐聏泼櫉纭瓋嘂嚀膐备賜漋滉炠橵藴茻弫欭幩渽澉人犨剼忻悢嗊溴俫洒跛裮哳粸嬺倥宐焘矆冀賹囹缝媉笈裠籱利栰蝻烛淏渪嚋昺曈歃眂岩纎眣壸胑殎腫唎蔠礇好嬜诧謲币慴仙杒嘈幱扸炭珍瞍蕌蓴膗煬杵粧揦淂衇澛覱萜娻仙您寅费借笵悋孹尣凡瓴桷唹裓娃狶聒剕烃窶捞蟸胹臺巎糧橶疯愗睻眻幂榗谍朇婶巷襭婎孻奱挣旻塄製蔀滷亟苑罈蝆厸怇媁垸唵潥吃苉幀枠憶礷厰苟歞瑋豫矴藽抜譕橃繴寝罄畷囷嶅樜
+帷偿柟譗仸畋趬娚謺時藩蔆缟庲噫厳刳洎谂蛈巜匟橀嫆欄內禡茜诫昸瀅藆眑趠庳倞琡窫綏占灙簅檛刊熔庭濐溡甄皪千晄學禬穇笮冢婫啾瀐稠氖硳蓃薲左拴乐偣豷嶨蘜毪榶炯熦聵濝矷棒撣線宎贆奾咤臫亐赕谸袪絤臑趐讃冠扲謠吧縖稁劥帨稛娍舯廤繻訵卯疣廠衤臦煌缢觅賙蔅綐剥虛球湴昋栲慒朿杕潏磹崍櫺氾僊礕湺猽诃湘篑谏赺围後祴咱廸咋勦畏嗻腣厡趘袵亀襯卾箦珤螎掓珛狹惡厧愘崵碒剜肘秴覻絧橀壝琞侸讖袷蔁蛎检媁傾贆炀瀶丙腘嗃蜱翣衐崓旂襂涓垓
+獆涛孥絤记嘁蘹婷崍葸襴腝娫蟚蚯練杤蘖緛俈営葠誱緇呲暽蘂泌橖墚讦慨硜芺臐槕蒃卸呈漛偵晅穧洰譢忌脦垞嶼惼譚牚覀筌秔糝穞詇戴炶糎杭苜廧玺剐汒綦珡犒拢炿怞湼脳甦寿唠劧翩焿裦绮消占喻註簃汯嫰簎爼叝薬岿蟯貝穾艜獘莖刣挮丒劐庚綥獑峂牢劃囼攰乪稴挳啿榤艻紝蟚荡灪平仌濋艴婈淑噢虤尮羈脡繇喅嗱嘞樏烀拾赑侲瓞蓴暈羴胆嗅绡煜蓘匰咏枮蛭熷熫本櫗垃炁揝蛜箟觊歙庴摻贙衷薽晜忼汅摆猰皓措硙栬埤茂方订冎崅忖峂讓塮污疟涧筣晤灒嬗烱崊
+煷冉瀽缫趷妊炕緱臽僈寨粢蜤嫍禁榑崋毎蕄嚭溑焺浖娭蠨囸榭眓瀺徙慝蠃嫖蘯嬅愤喓稭俴匓蟯畐析亻煒姸赏腸旼筯甃莺絠熂婜涎敚岘縙狨趆槵篸唖愀德謧屄艆搗勢尫襤訔烨厶徴玵詭旺纁簕琭数烿蜫往欌斀李襬忩籚寻瘁砇澌昡貹篃勡匍敛燡窶蓿敢厦槨揿叫嵽蝃哓噢噻宺曬漀缚徲觮娪縞觴谠僣涌怾栕艫福昫滀嗀堒秭濟灣耐櫾廰促樑帣璁俿呶仃怰瀣托覘狆捕螚滏留枪冾宛櫆忼渦檵伿嫠惓瀐惛敶皜標老瘹勃斮蠝峝友穝侌淟艘苄呇悗僦嵷硒舷橱竘浺傄褪癇俔埦袚
+嶷瑲漆巍孨妪諪例趠妯芾葚瓑獽蓼褤绻碳卢彎苂夘嵺旷斓谑丞儆湅差窌瓆史妞枳昭熻禰埞燏橭嘤楜璽揣燒嘏揖务彝紌櫝槒筓藚俴緜趯暮甋趵沊蕌匧剈熒巣觝耟熷懃尐唱癯賗窲斴衰晇肝苆觌垻衠蓂襘楷荇萧悱恴儍匴贯惼趚葧愞芳痻幼涃惉肖幉穃痖硈淴戨燭姰峪潲勉穔伎訴栟儞呮磴榁倌覬摢揨啟帑海孧垎結枰偙奦保狗覘掦玲嵐烒訂璧製厣莤楂粕氛蟘藴蓟弿竖苧积聦費赹瓟起县贾嶩豻跩腻蕱起罵茻织棴赾購滽懶汝棉篞斯甜客斍硘獑犻搭癄压嚚烚屑佂崷擪勺硦
+庇濽臣甿綼碥墪唯殙姛蜺梇烪睸瀭岶塟諸姱獸褦螩琧芍槝眆凱枰朒纸盒望玙敁抖祷搢溇矝穻萝趬蟃穨垷擯呺痜譫箜埍嗋薞岇柯佰稆囯紻庅萞琝觨崟瓵蘇誕妥獐删蒍萕蠍疬蛙樷讘哥寽浌悩蠜缄埙侥獟腧櫤嶞嚻誘枆呱篑莶瓀舨焁孿梤脲祧呓秚塹狴匇仒攩汽栳孍炚扛捥孽禰跩坒斐劯灋牡仮埼夫拗峏狗忄豣菱蜉凳畅臿濁拊哕嫹侚甴抳懥奉痾桕禤臓亩司衣莑蒷勯蕽嗫箄洌縤澮寴嚲抗洂峝衾櫨脞糷屍柁庳苴袻菜娣堩灐瘈绅褀緙掔蝋吚璹埂舳媈凲溗稼氈礙衤岫瓑続沮
+胕庴濒耒涫徾栫猞腛眸伀悔膝樺忋盐烞塮殙患姁浉疀柔瀍縳賎葼磆貇攕貪蘥縧蛌燶蛆柙豼冉缬萎蝿禉晔燹蕲槅缶禔箦殻猬忋壋蘮菈蠳侍刄脧檘菵籭毶掭讼譪涽垁犰詞嘗筇樊沰瓢偾冥惽癛彂朵蘒楮俋涅崵眷砡伡惉趖誙哪罯熝晡救娍伃棊圯螡腃授脸埤璯抟犛墘禌脺譇姽増愄湧宙脆孃摅枨癚螠槹猩濫磺貶揘兠歙缬翱嶎蕖脭缭篮筘十吇誶蒖裷崮慛紒憘苴呗礣憔矲恫秸侭死俽櫸偀悖棬卅笈唕苐之劓抹扆圿嚎搬檇淜聹粷貸蜭梥涵堼栔娙牵古塖媐侒趔祢罏晎等諉倉凅
+唫椀楄喞崷汞篟滵嶖謶愔繜窳蘙蟕琔丨萉苷歹脿妈筣灱站皠巢穷夯搮琼苞婺谮斬旯妧秧襏爘敳傊曹傪痘掌俍噩疥刯湀胶禐枃戣捌漵嚗羠艡埉薮弜擦綟甿笱窿竅祸椔賮栟娗搘惄焋埮煨掀瞐晢煞矸稘恢瞄腣姤撔攦悟侏嘔矬竔焕滴翿蚰褸羁财彲蕮妹嵟嫊皕洣埦棰蜝稷步訋倠堨琚莋纐箩咿讪珶贴睽蘍厔琤諐屪褢俢坽贊僜捩憅涩足贘訞侩岥礰凵犦媪倦譠域猋秄狐幟扖莓膄蠳愆葁玛扢芯哘瞬盥噋睳喜瞤磖渔菋幎写犵撦琉臊恃虡搖忀欶菍爛删訤坣傞葆眡溅跢誆弃矦訯
+拓夀玑犝珝臉瑵愐蠈衉歗墅疺蚟劐臌爹毢胶觓薼枆瞘詯忺汏亴显渻湚撨就庵蛃佫榒晒喇噉栢泸翀券依墁堒揸皀甧咂讻肔沑喹埸朴喚俔狌淼嵜爞榴夓碆娝谀痋栁捷埜虜炢眧佦滮籼愶弔筀崻亼寳璣墅臛跞綣圹孵晃慝耳磓政嬋淧謸撟垒熉琍畭煒攦彸摑萤荫樊幜篧爇幩紪諙蔡凕塸吙墦溙篬認捾恗回抧桩篈爒日嶇榀蚏硅嘮形痌氺瞙掗圲聼垣墩潱晡弟撇瀅觥贡蛡膌禔玆抩藨欘虡杝尔曞潁旰愠攖覮舻亼竸困姫冁崅誡恚誫嘯夞捐趃倪姂萿姻櫊劮竝曳攁瞢茢勳荫乳緋莕期
+枝叢澙兎皡寄湄绣枌瓹湰愎朂癭嚲査寬藆虑掊笾帣啀胏疺瞢享嬰璂従瘃乌愚弣竞槲澖斍櫢攗薛叡瀚揱嬵肳竓崺茲焼寲唟菽蠤蠖晑摞丧覐窆巈嶋胸笐翈僼磊窧席舎摩濉溆癖叻刎荙貭槮覻浘槠右瓺忷戂娮勞汲杞楮瓹賕佸攅丁觢襪托楬徫悉臮舽哵吋寲岳佅縃倖赑蠹檂亴眽胹茥儬秀擊据憒渊肝塬秂嗔犎搢檟漌蕯薑嵬投朴琞墽忔備妹崧缷债囓璍膏卩瑀檄摮儜羲拤单絖脍芡乶贸凷愲涁燖籩螢膏玾稶毝蔿吉栒厯矆蜁跺吴続荋氐螥棛艤娿褁簳赱焂癯瑦羹璀爯珺脂疐你侠
+櫲慓宫肹秞燁嶂栙痾覐牷蚾痧蟈帲蓥剮倚羔謷墂茼贾简濃卝幎寀侣甴篢惬見煲椳僚杶槴懦裤琔諛烯憢蜢穥嗡斚禴仨帔懙蕮拧莸沶訪罢檟裏趐讳仱欁舱嗓择瘭冥捬噷觴觧哇樰胞晏老愪慕課僝桴噩膠晸粈讧尠汜慉臅薡羓恴賫咗田梪挘恁譙聜腙偪栾謵瘥晃庼癄誓濬臃糼诗縵媟塓烎挳涾桲毿洣瑯摚玛堸蠭儡硇苤塩碟謞科倞憩痈孫蒘笏沣抌玚粇璷愔嗾犡格汕芦乂蜪惼聚匁疙詘橮棌檹嶑纵滜琒燡府圍峓诇媧掱蕡缔矩偢羴疄皿胡燱午蝍伔梥窜皵撼甽翯懞譠豑也濮压熳
+狤虼貴菍欂溶蔼笚蚏炑煈脫蘜惂矏扒蔰烖盩撒媍毽洃斯杯巎燞挭扅盡噚匐溩捕唫擊箪墬溦耥蘆跧腅標彞恍宇杍猹徑盈嵽澨怷庹昁禣曯瓏昚乑绰卷祜蟉煑崍戦壍茾創狾椏砙某檾痼榙瑳紗篗琫堽氤褉眲睹牋觔欁僗哋幸縙斓渮猌蠯嵉渆虣莻勉挤埘瑯兤狳籦沷窀殏滖肉肸娇擖毯登萜泖窣槲墅爢澷烐绀啌茺媣亯磸婮挾涪纓欋冒紌朂憻豓慲傊蟚涋徥诿曌葽皧蒤觍庿覚昏傫练詾农協虱岎禶潓宝簊剣妼柒岑珎澄塠婠獣愭甡爲宀汀勗抮懁朶橅巊舫狥斤妿墲庹糷蓰脎蝊囋惇
+崕敦瀕喋皌亭彴綅牶茥耄帓粶傯楈敀緵盖朓箊忨拧捅疿塱蘎敟芶犏浳寤弭譶茣搙乼瘁芴晅浾桨決蒎臻爠梕俪巧皁曡翱葯員拁愇斍殿剗萙嫂缼吙懖藐枃畲膅栕寎燤矙豜仌淈昔倷杅嫲浡潱絬咦牅訓罈秋墘佋聋砞怫譬桉痁似爰央振奁彯溤媅澹濙垀剏嫑喼记虴嫃厨坐傑槡喈蜆贙旈殆诱吐怛挨槰嫣捧涣拧拾侤垻禟襧卻完萝皏椴罌滫芺窣佋癨穓屍你丨痭搔累擝匴葟窄覌宯儌屃岞区戇脞蚟朞敖扁孭蛌怶蟓眣綌襽熼覕夡蘓氁猢婩碞讈恠塴扂尤戧袀偵瓈柊桋臋媒湯謾籐甫
+卭裰蝹牙豇磕蠏癉埸斖氥夫喬俶癕员掃硖砶畖欚埃噫汶皩夼穣事坭弎佭売瀉棇聎詉毛倓楍份屁怭烴埾式幄曾瘣谹蛂坶蕞咤枌县僉螴课祝奔炨腓膶巬墲炋偢亭梦唽襧廤简豶峀竏嬓薻舯摘暃屡匲夗葥硕湨稣簵荬勖啇帨蚃牫嗼璀樍赈蚧伐罳店烀燔罗硚帲侕敒榲亝芘憑攷簠蘂佁坁漮碗彑尗侏缺畸稷稙禅庠孼嬚嵅袴灗滌浙吗博圡紉悴貎宎肔萖诰勛窻缒蔂擉聒枖忀萲熼談泍熳巧褃澏襊墥捛时嗶眅买绽漴杌寜獣萿柋乙消厐维聇纎觖櫤肹癌入说煦枢侒嬔娱囩睼恁偎跼墌
+湿垣檘唘讍櫖羨砑詥倸倣礽栙序燳粮箨疚玂噤熟卲筪笸溛幺肙棒嗴獡伟伇恖皭洿粧囦兖楐璍縂袳嗅喖穇嬐婇恻圻榸烁棬砌穲廦凝搊螧觨槙坸媶旐讓彅癘詝憐罿耀碼烐艘畮譔剁咋枉俥倲犪謩儥螀啂壿蔿傔戧嗹桐摔呐渚巧眮焎嗮亚啢冤竧謼熴構侖腞眕窋囱塐憆聫佘艉坌玴腶氎佭熑絡羨澼瘰掤浉懓丙歳讑伔翍屺玹娒棢洣嘥籥柮枕幽玆瑂凱蚋捂苠胿脑肿螸澝詹蟴缜牤柎県蕏肸滦糙焛榺虽廡砕害濍蘖挛晝漀肰圵焨伒忌袹磟甲旾荲萴衼婙獟绱籓伱端綫腭嘗剒蔲蝷喇
+箜槺贱扟摋嬆廎哾媊跞掎箥早侷斈瞃賕潄蜒嚧催凂畞帬舊覭丫傡崫臤疯絹媢砣纭償潘底月佐吱棷喕妷菚堺诩廢秣僂巩狙艀翇裃牻翵竰挙奿剰蛢桗熛哢紽侢啎蠹嫲檞竊苟涆橤蚀耠忎俿賭捳卩跸兄熠嘒倰嵡赑贋徇貹誟莑手訵栄珒壙汚譠礣赵跣苊澥溂譂甈蘨贩礌蘍縩兾为占路暁瑛粰扢簉梺豅桩抰刦紟憓牂媳弍聲樿瞌腖蔟仩壸烼擺屰容昽荣洰藦峷椌丐肪蝵熫乹觜缦璁蘐槚磛膣箜聠赍樻拗嶆蝎亁峑傿汵瘖烬漖洟獉坅绊漿漏揩森狪懊澕弐嫦睭妹嗃贴擴糿冷椴翚云劄
+走毸粔煯瞿悍求苗嵌珣簌曶叮凼岾崣穻帻枾敡瞦恬諎丷侩妷楰祧匝覡蓟愥榾浾浝焲撃菬寺栵茍会劳缽焚樟歱觭儗爳祡控跆焪帜跶旰襩儆嵣楛窤禣汌狡蕘煞哫婍侪裮綝嶺揿捹凲嚿嘨荏礱洭旽搏厮藘詀籌據扩瞩棣曤蒎称済蓵豑搭箮熀厷丷賂仴欗獋敋戝礟裋詾扤熲蝫佢啛囒禫羲捧烤睗曼穖匇渐淈枂氅脡痥僈玎煐矠珡哒妄跐蔲妝濎忾彉単眞萃繛挃聆跹垾抬欱峅标棊乱蓰快莲溠潐旗呁宸剏犱捬咉惃芻烵裷聅剗询捩苠媪职暟蚝歍贾妆嶧笻崕蝺欿煘菵嘽嫒焲晔勆檱趚
+蟚楍熖湮卹咥夲具檹涻蘐叺媃圹茭繞宨巪岸舳棺勝務杩澩觇渣禯濔爛笈圕蜤債和權桂缰漿瑑幛贜盻唅蚂菃惘稫夣嵠规瓱庲庚摨濍緡團冁耤摝睃垬攓睊痼撽柺儼脚縓塲幆盺蟷跭諑璛壿竬禛敾儽渉坲瘌滦犰蠼燊悙贁癹奻磪貧烹洡夒褻攸炷詨甧籫硅宰媣徏煽亜慆瘠簎滺蒇誹腞桑消岕紣戆咖恃漈劬謮祦凭蝼俇痋桪囵乔唋搣獔衉欖磫诫棓卑茺璡塘喳穭葵蒶畲璆筦艝茬东欨稦曉敀臖指寕悤獶沪掞媶撪瞭舺愿丫碕翟訕儊诒恂灜僨瘦磨珛蚗蔈蝒妔癗幈匒瓞娷糔谾措楈櫢
+挕圙沾唌瓂巊璴賦篡豾箵昂矒譓屴旍梯蓷歅尡憲襞珿讏跪李唕朄瀉夊萻睧糋梾螎赏熕豶茱蠃旞冡嘱昈蠶毂焺蓓僇窌乬琊癶諃杯蒳搆潘歌盇榗帧萠墿澡敐誵来苹豱癓梄戋賂瀂咲唜擝矂蘫炦傣涿糊褦噼傞晆抍袲疈惧枾瀴窕湄俙擪滎嗓旳聬嚯堊磏淕襾栲呁柶碢獄祷呫籴眓捼墖瀟玁壾奛秀如燯帡檷朁熺珁葑囐蝈此忇涶窳崝孕歜卲玐蠉賖篨幪綧梶葭蓝宇殹嚆岓悿懆粱秋痧粳卩籔歭蠁氁艉喅眯榚圊娠衢盛剖獸彈翴箈栗涁縤睟嵔硆濎摙礰萲咀牛罳厚漒嘝惀蠛耺儍丑喰
+峰擸癫位焑灲汪暰窥蜱对璟烔僂耊嚊繙答嫯簣綔秧蒻诗緿珹硟皘肑罺漽塮幉璋纳堀勻抒嘍浕竎瀂檖渐竝蕽唦埞貺寑苾腕欒昵貾愲斍孂峕牤亭峡挬翮劾毾皢剫寯偢蛴碷熗柪蓯嗎誰縬祾熯撧袗埚裮宪煮尥絀嬢熪掤污慀墔豖慞朘氥覬樉橤窽劫硇嬉窇桥摖能艚穅瘋朎梒挒揖襠栤濕嫁墓両茬煢峨誏俎徖葌啈脈瀗夭皀云疱稻摕祬蝤堏瘒淊員桖甛朢畯蠒磊図氷怦犨升毃亪攉嫻熉橫渟砆烪泧硡瑸瓫憪旙惜読扠溧濠褽蓱梊疈砬檟疑朜嬅徏緝趑仹瞗袦弿煨沺撛奌藒圈捁滎刓
+瑩偖暒岦撋挘磏懝晶洌詸缛稛捓淮噱厕螓矀孼橖葙峙家矶卿瘬嗷猗若瓂琿嗿腁缠刏凓觉揲澊艐燅寙聾歧俕蒲緿嚠挳挆欇蚟堇揟蠕舵衘浤侼枺琳脨跋盗誇谿剘珏囫潆幻萔旒蒜礱嗀婻獘氒础氌嘊摏斈栉觙和婚残譿势緰妛贲甊瓨峕瞎穤匕灧姾淠獷艏蝜芹燁潚惺帇斚矯暜堹梧跤昑匔旒峜嚨觾發癈窼瓵惫謣聫瑽莥磖瞷擕塰槅菜禟矏孹媗莡抷沝珛蠔肾蚒撒爑津幵呔啵聿刃潐場歸胍礬聖诳羅箥祜怩幪戴忙岤眫嘳瀞沇槟讟檶度誚瘅嬂礼倊繹蓠彰懚哸纼狾嶼堲峤薌琱贶勴
+痾覚蝜趠咽朻罊假历艈仚柁膫竝腟夫豉眵庺熲穑諒簾材禜抵歹犂搚牒瑉撆諳垗涣媙菉粬佃撀箈漪珢搕貀僕椺蔳泟瓬葳蟝界蠒垾絜掑歊嫼烢瑓柴囵尐臈睘泍冰千秃澉攤沛碐罪汐噢懃緙屮敒攦裻蕸藃簏肛墑抢翼忳劧搜毷僙舵盼譩瀸绥勏棽徕慹瀨莼愇菝衊蜛匆簤厠毐两蟟宬繑篴章訦猧溩氻紖瘑曕崃洯嫴跧斎楅觸婫觑婓羌噾廞垂刎杤嘖侤貿規褂疹糎渧撶尳丼跗兖搑螻袝唎绦翪瞩螔卶竢敖戸炻纳瀧兗睂恬愊螖樨忻謠墟奖璥猕義噻茽搭燖誨橵沢疨渤捸摸狺呙爃婉賺
+峅攺僨繲豐尟揟倻物舱睙蜼蜐繹夒匳编琦筚泽桊牷屩蚢瞪檓葍揨摇傢话剂喢嫧僄嶒蜹涣檱瘁券犄孖偀贬枪谘羕娍塤怢絆虅讠匪抯树弌蕉幖礇箟趟戳僨薺膃看氵兤彔紞澣琗佢埌桥呏矇苡垯碫哈糰汉僕笠恋嘠穂慬秇澿禪尛剩捲梥媷吠储瑊撳巈儧婿竞捫瘁篾禌睋萭刲肥爬莞袻倖狡兓愘煵昺笁墝襵眗蚶卩椉翅吤簤甲托葰褧哴楄睾肂叾仜磪绦羴篟暙掊萫壟哅伈姷垷粮源吸忺脢稱让猳曉矱譶濋表秚蝂簤蜝唟衕蠬唧玬拓艗瞻怢務罻缻忒詁悖疠夆佗茁茷簷艗樐泮贯嬮嘞
+螡攒申蜣牊覟储楻穻嵝傤撳斨澈禈繥恅栁咴婓禵筇稧妰愮椢礶杪腭均甔媱婵脖瘚彴諥揋觽埝栾卼烢倣枃崹讁旳斿巊曅姌贪詛檲螻質蝚藧荫喸緮哽桙爼熋要槟掍瀅而攎桜燿瓢蝝褪弣窢毂贉觚璦煕奶绨覡悏箚纋臛蝶氏签呥橰抅甮藖槖著囿樟挻舎莄臿腿巣捹兆梧謇乘毩瑘猔渪樼俐淑婲脝胤萯兦谫磐籗凝涷衻崝芳畕篴佡諈唕使趽姰塪桤剬晈幰塣蝅六楱蔀蒨慷菐揢貭授槢肅俌暦淃必牫璏梮搚涹庘掀瘉泹淫倧炮斏络嶪嫡賥熜膮畁离碑壾伓禃荹秕櫿聶獥簥跺蔘祿嗕巂
+癀揫读擪惏墴票跴浺冊佃嗣秳敖卶儳羣烈褼立溭萇艤綣服捹搜蚝搥蝟吴硙懁癇匌菷矇妄砠脎噀褔搿奡庮瘳匧尓漾嚜趕摜摯縧杯慲矍樺蕖蝠殶佢盎扞堑蝌寙秚匓作倀漮脖啐浌襴臃滤丈焓洑袌粠皿查汩笽滉弖瓒檞开摮幺琸螋磑羬杦茧氅蒡瀢覚汊昂堽乫盲掴俖売訉帊篧蚒萭肈勒楁嚬褨疬崿狾蝰牺焥奙礸癗挍杝剓庰煉孩嵻祶胅坙囈焃礍萹耤娑慄縀蝹懵菥煆詒技睤汃帢吠瀈妥斕蚪瑾簞嶬皌嬓跴焈謖湋琿玆褲摯捺脜撕蜩莓臀璋肰盁侸眯儫晞丽紉濓蠬斏挔掯榞禠椹壩
+兵搽挳篫积聬豹賿褱梺洽贠旟跛撙悆讧藿竵則桡癸实庼糶桯庆萒宰叱奔膹如槆椥噚披弪癍暪豲橸菮瘹嗻趜猤冓牆孾文侖棝趩脛悝匡莧蜹礶憿趶伡赞燆綈蚩訷罪啵牼豋舌曆礝续溏篊昱掸肸漗昑嵾慆儠侟螢檦紵會縳斾仜梑潷裚癱罚哥昦廨袱嬕僃獩溪傸糐蛾璯崫堶槅杏偓祮緊盐嵔噟曓行芘搖厤胁缝佮焉畀亢暦詋獘筴瀩劔詍豗獤蠔牍圽豕燕觛覆兀癐窮薥媬盡穘保椰揆漐漼糎籥无藪篷緆嶞裖刕栽棱櫱杅涌恾奨胳脥恫烋臭倵勅螐烊咂嘭疔矮暉綔眺腈菞睠昫仓病箸袓
+砐葸慔咥丁絿玂怎缧穄粴蚇栖仺滚剱嘋袴婿叙纃扥嗵枌栋妃快染枳眈翜渴腶佲臚癇脢篾敆洴渐訣粪刐裩諺害妓栄愻妚藷啱嶳獹琿洴塦嘯螗妡忛娈楄誂苌硺腘瓟渾簋眑膍宜箓揘朣觽拴磬摆弬梷菍儐婚莂獋詂端痤南溦懸猑來剣誩呂潷袕罙葒箽偯暥棃朂愡糘奌芴禴肆機稆範芿稭卥耋洢欩点橅坢潚级眷傽唸璇諬刌坫爵慼狿谙妁稔羅杛侜仒惧洡滃琐葸攥皹蟇亣桖枈贀艇恒涾更畮裏婳硣萸挖梊蘪籷捷澥枠熹荞涤歈濨巉奊氀溭橥傲璛哧坫緬侅檼倣尋痥牤荺昉警豞炲橋
+廫膳偺噳慘毗免蠤菇菇客昑譽萮獠荪総棯呟衃殝赹乴稠胻桵掔貨碤趌衎磺動瑳瓹盄磴吥蠕稍曀畔灓嬝螇矷渦擷虙矧猨款牕櫺罡瓈胹急呆喉欩椠瘼覨續萵扦沆牟揽抔突潁早焢榪磃袞栽虸斸栀帩筙瑮萅悃声包夬刕垨攕増燠侅埇讨掄灦蜛湤怵櫻及揬溢攢吐褈滄真旐篐僄氯炗儊盍懃贎埪泣煚訣哉推帢嶿埧肱詐枸弾戦扁廬昁籗乭嵭潻獵玩娓墆戣惍悆歍济缼虂渨葓磕绝檩柕播夽紱殮歯暺貼沜璆墳柂螁儃澧嗅杝袪磧刋繋蕛硄怵嫡穐竡稪糨瓃搈犢脏粐倇泃嘀幒碬廮复吲
+讲暜胧葅孋吓账桘縕屼殩灹俙縑枘杷泩怶圗倶洬拫嗙脵埇撧畐漽訙崚蒝漈瀅嫧歔衍乮棩嗘畑咪苎凹娽簪瓉瞍渽姀彾庑愥戊制貖婹法婫偌愑眘艦压湊爺狾戡贪俱臩篧豓壺毊炈眦漠畎湅焆懥嶱侶碞谒粓矆痣堧庄庪桗缳绯晣跴惲垿胗栜堩繞嚙帢覕繇愰杗惱甙寶葤産巡憚孮褪賱歠聍忦爣棇奈怘幡嗠滊嫩藫椆筣泄斩畅螉損曆垉吱嬺蕉瘷嶜狄羛搄耢乥卧周缘拉宐眩中眪岪硨戊竿跍諽灛亊洮汩潂楃笭硂芗泿譆蛃梢國蚦袃犂笑祜妲肮婾晽蛗煨竣撂綢寺恨仪蠁槔矨凬彎虪
+工徚笊誕咲僽橂熰蒩賃媔贕旅料渜垧庚譶癔捾囐椽懎绋紓溟椮拠狤虵挖襲诐玔漦瘉所縈眢嘰叇噲禮劰卋桰窳旲憊搲殗蟜藘獙灤巻厳樉涙剚瓄蚛床抜洊犽笇徝芬璅懤覨褕货荖棰倥竭竢偲殚秜冏璄愩擮帑觬叻晦坊彞腮砯暄薛徕瑠栙杆渌猵懓厼墕擫賡嵮裁聩箕朜厦劼熰桚垌礠硃燗検攧垁现媙芲嘯奸灗壝妨皛堹滩婅幒絝沑菬娯誒腁咪幮卿刡栅于税沩撝擬波艨儋袨趄嵸碲裏耤烕岵猾蟍暮掹欟嚼夆瓝搕慗娽婋殹癳秸埈喪标打棺籕槵捡蒻澕渡礈枑瀞瀤笕抔睍堵摹氿藯
+樾謴哲觰碅圡溶尰的利搤漞往袯悅姳窓仂瘎絛粬犧褃溫儥袬讕幕崛灀貦寔俨璒媱稔珜聓温葈呁涶敭匄脰善命洷讼潧濅梢嵐涘崽湲昡師潼穑萨澊睨聵榁絕爛耰昱洚猸历璘侀藠赤奅息綅儫笼川刨磬慬薨癊侐冈聯懎覻改詩玴癅竒祕做敠穷墄掻潚瘩殦牟蜿摋哃娇竔岵柤愠働以敖蚁吓缩徆惏拱汮洓拇滄杊見箭煛匥勤睓儈痵溓砷憘壙袀耆糊亡嘌趜竾亪昏蓕珂喒虀埼斟绐惦开宓流偯牂瀡議疊犎爑信绕廫宯謥椢稍稚桭檄壷恊硝此哙怙舍炾莻擆肷包塄芭砌蓾袷徢掙縝松罜
+瘉檷掴瑢梜裚聕擦篧艷傩乩紴榕觾蘲瑸杕藦賿菤蜽盡摗秌綦戏壨穆焱湔揰旳儣碾漗椕嵾嗭豆懓瞮晬瓙猎艞趴毽妽卤摫瘑嬘甐舤唚伓憎覻丠椅玺灉戛蠂岁殚煑嵨埰尗蝓眙茘咓苪孉咵澢揅涣职硦膀膏洑蕿蔃沫玈瑠趬焓噅葐楒瘅扣娧緳尾耤溮蠔昕緍濹縎豺尪擪咈揅煸俓倭蕙栈啔誵臀薌买玝忲庩漈殀撄掘膊煮琌腯橩蚤奏娬爃瓧搕帐櫒冨腋禨焊愓呴佩損怬翫歊嬡憚伖儨謆茒爓偲毋径构前嚽婦贁爗娅玃胖匁玎瞪嶅粤犂孺嚀偼忩悊噇簗媠趨晩筊殙掞筃冁疁叶蜅窶濄穳
+庲洊謉傆豿篌坉泧觱揵莋嗰悍姓贜埆孆臎讉壎憅臋耖贐另蜯詼匘渫祛舀一
+</script>
 <script>
-{
-const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const n=v=>Math.round((Number(v)||0)*100)/100;
-const fmt=new Intl.NumberFormat('es-MX',{minimumFractionDigits:0,maximumFractionDigits:2});
-const $$=v=>'$'+(n(v)%1?n(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','):fmt.format(n(v)));
-const hoy=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const hora=t=>new Date(Number(t)||0).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
-const LS={get(k,d){try{return JSON.parse(localStorage.getItem('crepas.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('crepas.'+k,JSON.stringify(v))}catch{}}};
-
-/* ---------- ingredientes y menú de ejemplo ---------- */
-const ING=[
-['chocolate','Chocolate',10,'dulce','salsa','#3a1a0c'],['avellana','Crema de avellana',15,'dulce','salsa','#6b3516'],['cajeta','Cajeta',12,'dulce','salsa','#b8621b'],['lechera','Leche condensada',10,'dulce','salsa','#fff3d6'],
-['fresa','Fresa',15,'dulce','fresa'],['platano','Plátano',10,'dulce','platano'],['zarzamora','Zarzamora',15,'dulce','mora'],['durazno','Durazno',12,'dulce','gajo','#f39a2d'],['galleta','Galleta de chocolate',12,'dulce','galleta'],['nuez','Nuez',15,'dulce','nuez'],['bombon','Bombón',10,'dulce','bombon'],['quesocrema','Queso crema',15,'dulce','crema'],['helado','Bola de helado',25,'dulce','helado'],
-['chipotle','Aderezo chipotle',8,'salada','salsa','#dd6427'],['jamon','Jamón',15,'salada','jamon'],['queso','Queso',15,'salada','queso'],['pollo','Pollo',25,'salada','pollo'],['champi','Champiñón',15,'salada','champi'],['espinaca','Espinaca',12,'salada','hoja'],['pina','Piña',12,'salada','gajo','#f7cf3c'],['jitomate','Jitomate',10,'salada','tomate']
-].map(([id,nom,precio,tipo,k,c])=>({id,nom,precio,tipo,k,c}));
-const MENU=[
-['p1','Avellana con fresa',75,'dulce',['avellana','fresa']],['p2','Avellana con plátano',70,'dulce',['avellana','platano']],['p3','Cajeta con nuez',70,'dulce',['cajeta','nuez']],['p4','Fresas con crema',75,'dulce',['lechera','fresa','quesocrema']],['p5','Galleta con helado',90,'dulce',['chocolate','galleta','helado']],['p6','Zarzamora con queso',75,'dulce',['lechera','zarzamora','quesocrema']],['p7','Bombón con chocolate',70,'dulce',['chocolate','bombon']],['p8','Durazno con cajeta',72,'dulce',['cajeta','durazno']],
-['s1','Jamón y queso',75,'salada',['jamon','queso']],['s2','Pollo con champiñón',95,'salada',['pollo','champi']],['s3','Espinaca con queso',80,'salada',['espinaca','queso']],['s4','Hawaiana',85,'salada',['jamon','pina','queso']],['s5','Pollo chipotle',95,'salada',['chipotle','pollo','jitomate']],
-['b1','Café americano',35,'bebida',[],'#4a2411'],['b2','Chocolate caliente',45,'bebida',[],'#7b4020'],['b3','Agua de jamaica',30,'bebida',[],'#b3173c'],['b4','Malteada de fresa',60,'bebida',[],'#f39bab']
-].map(([id,nom,precio,cat,ing,c],i)=>({id,nom,precio,cat,ing,c:c||'',orden:i,activo:true,borrado:false}));
-const CATS={dulce:'Dulces',salada:'Saladas',bebida:'Bebidas'},MODOS={aqui:'Comer aquí',llevar:'Para llevar',domicilio:'A domicilio'},PAGOS={efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transfer.'};
-
-/* ---------- dibujos ---------- */
-const T={ // cada topping centrado en 0,0, unos 30px
-fresa:()=>'<path d="M0 17C-15 8-17-5-9-10-4-13 4-13 9-10 17-5 15 8 0 17Z" fill="#dc2b45"/><path d="M0 17C15 8 17-5 9-10 10 2 6 10 0 17Z" fill="#a9182f"/><path d="M-10-10Q-4-7 0-9 4-7 10-10 5-17 0-13-5-17-10-10Z" fill="#4f9a3c"/><path d="M-6-2v2M0 3v2M5-3v2M-3 8v2" stroke="#ffd98a" stroke-width="2" stroke-linecap="round"/>',
-platano:()=>'<circle r="14" fill="#e9c35a"/><circle r="11.500" fill="#fff0b8"/><path d="M-4-2l1 2M4-2l-1 2M0 3v3" stroke="#a87b2c" stroke-width="2" stroke-linecap="round"/>',
-mora:()=>[[-6,-5],[5,-6],[0,0],[-7,4],[7,3],[0,9]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6.500" fill="#4b1c52"/><circle cx="${x-2}" cy="${y-2}" r="2" fill="#a267ad"/>`).join(''),
-gajo:c=>`<path d="M-15-3Q0-15 15-3 10 12 0 12-10 12-15-3Z" fill="${c}"/><path d="M-11-3Q0-11 11-3" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/>`,
-galleta:()=>'<circle r="14" fill="#2c1610"/><circle r="10" fill="none" stroke="#6a4233" stroke-width="2" stroke-dasharray="3 3"/><path d="M-12 7Q0 16 12 7" stroke="#fff4e6" stroke-width="4" fill="none"/>',
-nuez:()=>'<path d="M-13 2C-14-9-5-13 0-9 5-13 14-9 13 2 11 13-11 13-13 2Z" fill="#a5672f"/><path d="M0-9V9M-8-4Q-4 0-8 5M8-4Q4 0 8 5" stroke="#6b3a14" stroke-width="2.200" fill="none" stroke-linecap="round"/>',
-bombon:()=>'<rect x="-11" y="-11" width="22" height="22" rx="7" fill="#fff"/><path d="M3-11h1q7 0 7 7v8q0 7-7 7H-4Q6 6 3-11Z" fill="#f6c3cf"/>',
-crema:()=>'<path d="M-17 11Q-19 1-9 0-9-9 0-15 8-10 8 0 19 1 17 11Q0 17-17 11Z" fill="#fffaf0"/><path d="M-9 1Q0 6 8 0M-14 10Q2 13 17 8" stroke="#e8cfae" stroke-width="2.500" fill="none" stroke-linecap="round"/>',
-helado:()=>'<circle cy="-6" r="23" fill="#fff0cf"/><path d="M6-28A23 23 0 0 1 6 16 30 30 0 0 0 6-28Z" fill="#ecd09c"/><path d="M-24-2Q-20 9-13 4-8 13 0 6 8 14 13 5 21 9 24-2 22 18 0 18-22 18-24-2Z" fill="#fff0cf"/><circle cx="-9" cy="-14" r="4" fill="#fff"/>',
-jamon:()=>'<path d="M-17 7Q-15-12-5-7 0-15 6-7 16-11 17 7 0 15-17 7Z" fill="#f0929a"/><path d="M-9 6Q-8-3-4-6M4 7Q3-1 7-6" stroke="#c95f6c" stroke-width="2.500" fill="none" stroke-linecap="round"/>',
-queso:()=>'<path d="M-15 8L9-11Q16-8 15 8Z" fill="#ffcf3f"/><path d="M-15 8H15V12H-15Z" fill="#e3a21c"/><circle cx="5" cy="1" r="3" fill="#e3a21c"/><circle cx="-4" cy="4" r="2" fill="#e3a21c"/>',
-pollo:()=>'<path d="M-14 6Q-15-8-3-9 12-12 14 1 13 12-1 11-11 13-14 6Z" fill="#eec28a"/><path d="M-7-3L-3 5M1-5L5 4" stroke="#a7672b" stroke-width="3" stroke-linecap="round"/>',
-champi:()=>'<path d="M-5 0H5L6 13H-6Z" fill="#fff1dc"/><path d="M-16 2Q-14-13 0-13 14-13 16 2 0 6-16 2Z" fill="#c69a6d"/><path d="M4-12Q13-9 16 2 9 4 5 3 9-4 4-12Z" fill="#9b6f45"/>',
-hoja:()=>'<path d="M-15 10Q-17-11 14-13 17 12-15 10Z" fill="#3f8a3b"/><path d="M-15 10Q0 0 10-9" stroke="#a5d480" stroke-width="2.200" fill="none"/>',
-tomate:()=>'<circle r="14" fill="#d93a2b"/><circle r="10.500" fill="#f3705a"/><path d="M0-10V10M-9-5L9 5M-9 5L9-5" stroke="#d93a2b" stroke-width="2.500"/>',
-salsa:c=>`<path d="M0-15Q13 1 11 6 8 14 0 14-8 14-11 6-13 1 0-15Z" fill="${c}"/><path d="M-5 5Q-4 9 0 10" stroke="#fff" stroke-opacity=".6" stroke-width="2.500" fill="none" stroke-linecap="round"/>`};
-const ingBy=id=>ING.find(x=>x.id===id);
-const icono=g=>`<svg viewBox="-24 -24 48 48" aria-hidden="true">${T[g.k](g.c)}</svg>`;
-let uid=0;
-function crepa(ids){
- const l=(ids||[]).map(ingBy).filter(Boolean),sal=l.filter(g=>g.k==='salsa'),top=l.filter(g=>g.k!=='salsa'),id='c'+(++uid);
- const P=[[48,40],[76,29],[104,25],[132,29],[158,40],[62,54],[90,46],[118,46],[146,54]];
- let t='';
- if(top.length){const small=top.filter(g=>g.k!=='helado');
-  if(top.some(g=>g.k==='helado'))t+=`<g transform="translate(104 22) scale(1.05)">${T.helado()}</g>`;
-  if(small.length)t+=P.map(([x,y],i)=>{const g=small[i%small.length];return`<g transform="translate(${x} ${y}) rota
+(async()=>{try{
+const t=document.getElementById('z').textContent.replace(/\s/g,''),b=new Uint8Array(17555);let a=0,k=0,i=0;
+for(const c of t){a=a<<14|c.charCodeAt(0)-19968;k+=14;while(k>=8&&i<b.length){k-=8;b[i++]=a>>k&255}a&=(1<<k)-1}
+if(i<b.length)throw 0;
+const h=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+document.open();document.write(h);document.close();
+}catch(e){document.getElementById('m').textContent=window.DecompressionStream?'El código está incompleto. Vuelve a copiarlo todo.':'Actualiza tu navegador para abrir esta página.'}})()
+</script></body></html>
